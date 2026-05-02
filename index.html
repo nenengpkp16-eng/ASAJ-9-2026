@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L-ASAJ Matematika ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary: #84b6f4; var(--primary-dark): #5c95df; --secondary: #ffb7b2;
+            --bg-color: #fdfbf7; --card-bg: #ffffff; --text-main: #4a4a4a;
+            --text-muted: #8c8c8c; --danger: #ff9aa2; --success: #b5ead7;
+            --warning: #fdfd96; --border: #e2e8f0; --shadow: 0 10px 25px rgba(132, 182, 244, 0.15);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Fredoka', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-color); background-image: radial-gradient(#e2e8f0 2px, transparent 2px); background-size: 30px 30px; color: var(--text-main); line-height: 1.6; user-select: none; padding-bottom: 50px; }
+        
+        .app-container { width: 100%; max-width: 800px; margin: 30px auto; padding: 0 20px; }
+        .card { background: var(--card-bg); border-radius: 30px; padding: 35px; box-shadow: var(--shadow); border: 3px solid rgba(132, 182, 244, 0.3); position: relative; overflow: hidden; }
+        .screen { display: none; animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .screen.active { display: block; }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.95) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+        h1, h2, h3 { color: #5c95df; font-weight: 700; text-align: center; margin-bottom: 15px; }
+        p { color: var(--text-muted); text-align: center; font-size: 1.1em; margin-bottom: 25px; }
+        
+        .form-group { margin-bottom: 25px; text-align: left; }
+        label { display: block; font-weight: 600; color: #5c95df; margin-bottom: 8px; font-size: 1.1em; }
+        input[type="text"], input[type="number"], input[type="password"] { width: 100%; padding: 18px; border: 3px solid var(--border); border-radius: 20px; font-size: 1.1em; font-weight: 500; color: var(--text-main); background: #fafafa; transition: all 0.3s; outline: none; }
+        input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 5px 15px rgba(132, 182, 244, 0.2); transform: translateY(-2px); }
+
+        .btn { display: inline-flex; justify-content: center; align-items: center; width: 100%; padding: 16px 24px; background: var(--primary); color: white; border: none; border-radius: 20px; font-size: 1.2em; font-weight: 600; cursor: pointer; transition: all 0.1s; box-shadow: 0 6px 0 #5c95df; }
+        .btn:active { transform: translateY(6px); box-shadow: 0 0 0 #5c95df; }
+        .btn:disabled { background: #cbd5e1; box-shadow: 0 6px 0 #94a3b8; cursor: not-allowed; transform: none; }
+        .btn-pink { background: var(--secondary); box-shadow: 0 6px 0 #e09893; }
+        .btn-pink:active { transform: translateY(6px); box-shadow: 0 0 0 #e09893; }
+        .btn-outline { background: #f8fafc; color: var(--text-muted); box-shadow: 0 6px 0 var(--border); border: 2px solid var(--border); }
+        .btn-outline:active { transform: translateY(6px); box-shadow: 0 0 0 var(--border); }
+        .btn-danger { background: #ff9aa2; box-shadow: 0 6px 0 #d65a5a; color: white; }
+        .btn-danger:active { transform: translateY(6px); box-shadow: 0 0 0 #d65a5a; }
+
+        .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 10px; }
+        .badge-q { background: #eef2ff; color: #5c95df; padding: 8px 18px; border-radius: 20px; font-weight: 600; border: 2px solid var(--primary); }
+        .timer { font-weight: 700; color: #d65a5a; font-size: 1.2em; background: #fff5f5; padding: 8px 18px; border-radius: 20px; border: 2px solid #ff9aa2; }
+        
+        .progress-container { width: 100%; height: 14px; background: #e2e8f0; border-radius: 10px; margin-bottom: 30px; overflow: hidden; }
+        .progress-bar { height: 100%; background: var(--secondary); width: 0%; transition: width 0.4s ease; border-radius: 10px; }
+
+        .question-text { font-size: 1.25em; font-weight: 600; margin-bottom: 25px; color: var(--text-main); line-height: 1.5; }
+        .options-grid { display: flex; flex-direction: column; gap: 15px; }
+        .option-item { background: white; border: 3px solid var(--border); padding: 18px 20px; border-radius: 20px; font-size: 1.1em; font-weight: 500; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 15px; }
+        .option-item:hover { border-color: var(--primary); background: #f4f8ff; transform: translateX(5px); }
+        .option-item.selected { border-color: var(--primary); background: #f4f8ff; font-weight: 600; box-shadow: 0 4px 0 var(--primary); transform: translateY(-2px); }
+        .opt-letter { width: 35px; height: 35px; border-radius: 50%; background: #f1f5f9; display: flex; justify-content: center; align-items: center; font-weight: 600; color: var(--text-muted); }
+        .option-item.selected .opt-letter { background: var(--primary); color: white; }
+
+        .quiz-nav { display: flex; justify-content: space-between; gap: 15px; margin-top: 35px; }
+        .quiz-nav button { flex: 1; padding: 15px; border-radius: 16px; font-weight: 600; border: none; cursor: pointer; transition: 0.1s; }
+        .btn-prev { background: #e2e8f0; color: var(--text-main); box-shadow: 0 5px 0 #cbd5e1; }
+        .btn-prev:active { transform: translateY(5px); box-shadow: 0 0 0; }
+        .btn-next { background: var(--primary); color: white; box-shadow: 0 5px 0 #5c95df; }
+        .btn-next:active { transform: translateY(5px); box-shadow: 0 0 0; }
+
+        .number-panel { margin-top: 35px; padding-top: 25px; border-top: 3px dashed var(--border); }
+        .number-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+        .num-box { width: 36px; height: 36px; border-radius: 10px; border: 2px solid var(--border); display: flex; justify-content: center; align-items: center; font-weight: 600; cursor: pointer; background: white; transition: all 0.2s; color: var(--text-muted); font-size: 0.9em; }
+        .num-box.answered { background: #eef2ff; border-color: var(--primary); color: #5c95df; }
+        .num-box.active { transform: scale(1.15); border-color: var(--primary); background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(132,182,244,0.4); }
+
+        .score-circle { width: 140px; height: 140px; border-radius: 50%; background: #fff5f5; display: flex; justify-content: center; align-items: center; margin: 0 auto 20px; border: 8px solid var(--secondary); box-shadow: 0 8px 0 var(--secondary); }
+        .score-text { font-size: 3.5em; font-weight: 700; color: #d65a5a; }
+        .table-responsive { overflow-x: auto; border-radius: 20px; border: 3px solid var(--border); margin-top: 25px; }
+        table { width: 100%; border-collapse: collapse; background: white; text-align: center; }
+        th, td { padding: 12px; border-bottom: 2px solid var(--border); font-size: 0.95em; }
+        th { background: #f8fafc; color: var(--text-muted); font-weight: 600; }
+        tr:hover { background-color: #fdfcff; }
+        .clickable-name { color: #5c95df; cursor: pointer; font-weight: 600; text-decoration: underline; text-decoration-style: wavy; }
+        .clickable-name:hover { color: var(--primary); }
+
+        .grid-container { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 25px; }
+        .grid-item { padding: 10px 2px; text-align: center; border-radius: 10px; font-weight: 600; color: white; font-size: 0.9em; }
+        .grid-correct { background-color: var(--success); color: #2d6a4f; }
+        .grid-wrong { background-color: var(--danger); }
+        .grid-unanswered { background-color: #cbd5e1; }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(45, 55, 72, 0.6); backdrop-filter: blur(5px); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-overlay.show { display: flex; animation: fadeIn 0.2s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-card { background: white; padding: 35px; border-radius: 30px; width: 90%; max-width: 400px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.2); border: 4px solid var(--primary); animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .modal-actions { display: flex; gap: 15px; margin-top: 25px; }
+        .info-box { background: #f1f5f9; padding: 15px; border-radius: 15px; margin-bottom: 20px; font-size: 0.95em; color: var(--text-muted); border: 2px dashed var(--border); }
+        
+        .admin-btn { position: absolute; top: 20px; right: 20px; background: transparent; border: none; font-size: 1.5em; cursor: pointer; opacity: 0.5; transition: 0.2s; }
+        .admin-btn:hover { opacity: 1; transform: scale(1.1); }
+        
+        sup { font-size: 0.7em; }
+
+        /* Fix Responsif di HP */
+        @media (max-width: 500px) {
+            .card { padding: 25px 15px; }
+            .grid-container { grid-template-columns: repeat(5, 1fr); }
+            .score-circle { width: 110px; height: 110px; border-width: 6px; box-shadow: 0 6px 0 var(--secondary); }
+            .score-text { font-size: 2.8em; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div id="screen-login" class="card screen active">
+            <h1>🌸 Halo! Selamat Datang 🌸</h1>
+            <p>ASAJ Matematika Kelas IX - Mode Dinamis 35 Soal</p>
+            <div class="form-group">
+                <label>Nama Peserta</label>
+                <input type="text" id="input-nama" placeholder="Ketik nama di sini..." autocomplete="off">
+            </div>
+            <button class="btn btn-pink" onclick="startQuiz()">Mulai Latihan 🚀</button>
+            <button class="btn btn-outline" style="margin-top: 15px;" onclick="showScreen('screen-leaderboard')">Lihat Leaderboard (Mode Admin) 👑</button>
+        </div>
+
+        <div id="screen-quiz" class="card screen">
+            <div class="quiz-header">
+                <div class="badge-q" id="q-counter">Soal 1 / 35</div>
+                <div class="timer" id="display-timer">00:00</div>
+            </div>
+            <div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
+            <div id="question-area">
+                <div class="question-text" id="q-text">Memuat...</div>
+                <div class="options-grid" id="q-options"></div>
+            </div>
+            <div class="quiz-nav">
+                <button class="btn-prev" id="btn-prev" onclick="changeQuestion(-1)">Sebelumnya</button>
+                <button class="btn-next" id="btn-next" onclick="changeQuestion(1)">Selanjutnya</button>
+                <button class="btn-next" id="btn-finish" style="background: var(--success); box-shadow: 0 5px 0 #8cc7a5; display: none;" onclick="confirmSubmit()">Kumpul 💌</button>
+            </div>
+            <div class="number-panel">
+                <h3 style="font-size: 1em; color: var(--text-muted);">Navigasi 35 Soal</h3>
+                <div class="number-grid" id="num-grid"></div>
+            </div>
+        </div>
+
+        <div id="screen-leaderboard" class="card screen">
+            <button class="admin-btn" onclick="openAdminModal()" title="Admin Area">⚙️</button>
+            <h2>Yeyy, Selesai! 🎉</h2>
+            <p>Kerja bagus, <strong id="res-nama" style="color: #5c95df;"></strong>.</p>
+            <div class="score-circle"><div class="score-text" id="res-skor">0</div></div>
+            
+            <div class="info-box">
+                <div>Lama Mengerjakan: <strong id="res-waktu">00:00</strong></div>
+                <div>Disubmit pada: <strong id="res-jam"></strong></div>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <h3 style="text-align: left; margin-bottom: 5px;">👑 Papan Peringkat <span id="db-status" style="font-size: 0.6em; color: var(--success);">• Online</span></h3>
+                <p style="text-align: left; font-size: 0.85em;">(Hanya namamu yang bisa diklik untuk melihat analisis. Admin bisa klik semua)</p>
+                <div class="table-responsive">
+                    <table>
+                        <thead><tr><th>#</th><th>Nama</th><th>Waktu</th><th>Skor</th><th>Tanggal & Jam</th><th id="th-aksi" style="display:none;">Aksi</th></tr></thead>
+                        <tbody id="leaderboard-body"></tbody>
+                    </table>
+                </div>
+            </div>
+            <button class="btn btn-outline" style="margin-top: 20px;" onclick="window.location.reload()">Halaman Utama / Kerjakan Ulang</button>
+        </div>
+
+        <div id="screen-detail" class="card screen">
+            <h2>Rapor Kamu 📋</h2>
+            <p>Peserta: <strong id="detail-nama" style="color:var(--primary);"></strong> | Skor: <strong id="detail-skor"></strong></p>
+            <div class="grid-container" id="detail-grid"></div>
+            <div style="background: #f8fafc; padding: 15px; border-radius: 20px; display: flex; justify-content: space-around; font-weight: 600; border: 3px dashed var(--border); margin-bottom: 25px;">
+                <div style="color: #2d6a4f;">✅ Benar: <span id="count-benar"></span></div>
+                <div style="color: #d65a5a;">❌ Salah: <span id="count-salah"></span></div>
+            </div>
+            <div id="action-pembahasan" style="background: #fff5f5; padding: 25px; border-radius: 20px; border: 3px dashed var(--secondary); text-align: center;">
+                <p style="color: #5c95df; font-weight: 600; margin-bottom: 15px;">Mau lihat pembahasan lengkap? Buka gemboknya dulu yuk! 🤫</p>
+                <button class="btn btn-pink" onclick="openChallengeModal()">Buka Gembok 🔓</button>
+            </div>
+            <button class="btn btn-outline" style="margin-top: 20px;" onclick="showScreen('screen-leaderboard')">Kembali</button>
+        </div>
+
+        <div id="screen-review" class="card screen" style="border-color: #2d6a4f; box-shadow: 0 10px 0 #2d6a4f;">
+            <div class="quiz-header" style="background: transparent; justify-content: center; flex-direction: column;">
+                <div style="font-weight: 700; color: #2d6a4f; font-size: 1.5em; text-align: center;">Buku Pembahasan 📖</div>
+                <div style="display: flex; gap: 10px; width: 100%; margin-top: 10px;">
+                    <button class="btn-outline" style="flex:1; padding: 12px; border-radius: 16px; font-weight: 600; border:none; cursor:pointer;" onclick="showScreen('screen-leaderboard')">Tutup ✖</button>
+                    <button class="btn" id="btn-download-pdf" style="flex:2; padding: 12px; border-radius: 16px; font-weight: 600; border:none; cursor:pointer; background: #5c95df; box-shadow: 0 4px 0 #4a7ab5;" onclick="downloadPDF()">Download PDF 📥</button>
+                </div>
+            </div>
+            <div id="review-area" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal-card">
+            <h2>Udah Yakin? 🤔</h2>
+            <p id="unanswered-warning" style="color: #d65a5a; font-weight: 600; display: none; background: #fff5f5; padding: 12px; border-radius: 15px; margin-bottom: 15px;"></p>
+            <p>Kalau udah dikumpul, gak bisa diubah lagi lho.</p>
+            <div class="modal-actions">
+                <button class="btn btn-outline" id="btn-batal-kumpul" onclick="closeModal('confirm-modal')">Cek Lagi</button>
+                <button class="btn" id="btn-ya-kumpul" onclick="processSubmit()">Ya, Kumpul!</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="challenge-modal">
+        <div class="modal-card" style="border-color: var(--warning); box-shadow: 0 15px 0 var(--warning);">
+            <h2>Tantangan Terakhir! 🦁</h2>
+            <p>Buktikan kamu anak pintar! Berapa hasilnya?</p>
+            <div style="font-size: 3.5em; color: #5c95df; font-weight: 700; margin: 20px 0; background: #fffff0; border-radius: 20px; padding: 15px; border: 3px dashed var(--warning);" id="challenge-text">? x ?</div>
+            <input type="number" id="input-challenge" placeholder="Ketik angkanya..." style="text-align: center; font-size: 1.5em; margin-bottom: 20px;">
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeModal('challenge-modal')">Batal</button>
+                <button class="btn" style="background: var(--success); color: #2d6a4f; box-shadow: 0 6px 0 #8cc7a5;" onclick="verifyChallenge()">Periksa ✨</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="admin-modal">
+        <div class="modal-card" style="border-color: #d65a5a; box-shadow: 0 15px 0 #d65a5a;">
+            <h2>Area Admin ⚙️</h2>
+            <p>Masukkan password untuk mengaktifkan fitur hapus data spesifik.</p>
+            <input type="password" id="input-admin-pass" placeholder="Password Admin..." style="text-align: center; margin-bottom: 20px;">
+            <div class="modal-actions">
+                <button class="btn btn-outline" onclick="closeModal('admin-modal')">Batal</button>
+                <button class="btn btn-danger" onclick="verifyAdmin()">Buka Akses 🔓</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- KONFIGURASI ---
+        const ADMIN_PASSWORD = "rahasia123";
+        const FIREBASE_URL = "https://l-asaj-2026-default-rtdb.firebaseio.com/leaderboard.json";
+        const FIREBASE_DEL_URL = "https://l-asaj-2026-default-rtdb.firebaseio.com/leaderboard/";
+        
+        let baseQuizData = [], userAnswers = [], currentQ = 0, totalScore = 0;
+        let timerInterval, elapsedSeconds = 0, userName = '', challengeAnswer = 0;
+        let globalLeaderboard = [];
+        let currentDetailUser = null;
+        let isAdmin = false;
+        let leaderboardPolling = null;
+        let cheatCount = 0;
+
+        // FITUR BARU: Memuat data database langsung saat web dibuka
+        document.addEventListener("DOMContentLoaded", () => {
+            loadLeaderboard();
+        });
+
+        const rInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+        const shuf = (arr, ans) => { let a = [...arr].sort(()=>Math.random()-0.5); return { arr:a, correct:a.indexOf(ans) }; };
+        const fmtTime = (s) => `${Math.floor(s/60).toString().padStart(2,'0')}:${(s%60).toString().padStart(2,'0')}`;
+        const genOpt = (ans, str) => shuf([ans+str, (ans+rInt(2,5))+str, (ans-rInt(2,5))+str, (ans+rInt(6,10))+str], ans+str);
+
+        // FITUR ANTI-NYONTEK 🛡️
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('keydown', e => {
+            if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'C')) { e.preventDefault(); }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && document.getElementById('screen-quiz').classList.contains('active')) {
+                cheatCount++;
+                if (cheatCount >= 3) {
+                    alert("🚨 Batas pelanggaran tercapai! Ujian otomatis dikumpulkan.");
+                    if(document.getElementById('confirm-modal').classList.contains('show')) closeModal('confirm-modal');
+                    processSubmit();
+                } else {
+                    alert(`🚨 Peringatan! Jangan pindah Tab/Aplikasi. (Pelanggaran ke-${cheatCount} dari maksimal 3).`);
+                }
+            }
+        });
+
+        // GENERATOR 35 SOAL
+        function generateQuestions() {
+            let q = [];
+            
+            let t1 = rInt(10, 15), trn = rInt(3, 5), mn = rInt(4, 6), wk = mn * rInt(6, 10); let ans1 = t1 - (wk/mn)*trn;
+            let o1 = shuf([ans1+"°C", (ans1+trn)+"°C", (ans1-trn)+"°C", "-"+Math.abs(ans1+2)+"°C"], ans1+"°C");
+            q.push({ q: `1. Suhu di dalam kulkas sebelum dihidupkan adalah ${t1}°C. Setelah dihidupkan, suhu kulkas turun ${trn}°C setiap ${mn} menit. Suhu di dalam kulkas setelah dihidupkan selama ${wk} menit adalah ...`, options: o1.arr, correct: o1.correct, exp: `Suhu akhir = ${t1} - (${wk}/${mn} x ${trn}) = ${ans1}°C.` });
+
+            let kpkSets = [[24,36,48,144], [12,18,24,72], [15,20,30,60], [20,30,40,120]]; let ks = kpkSets[rInt(0,3)];
+            let o2 = shuf([ks[3], ks[3]/2, ks[3]*2, ks[0]*2].map(String), String(ks[3]));
+            q.push({ q: `2. KPK dari bilangan ${ks[0]}, ${ks[1]}, dan ${ks[2]} adalah ...`, options: o2.arr, correct: o2.correct, exp: `Kelipatan Persekutuan Terkecil dari ${ks[0]}, ${ks[1]}, dan ${ks[2]} adalah ${ks[3]}.` });
+
+            let totU = rInt(4, 8) * 100000, sisa = totU * (7/20); let o3 = genOpt(sisa, "");
+            o3.arr = o3.arr.map(x => "Rp" + x); o3.correct = o3.arr.indexOf("Rp"+sisa);
+            q.push({ q: `3. Pak Budi membagikan bantuan uang sebesar Rp${totU}. 1/4 bagian diberikan kepada panti asuhan, 2/5 bagian untuk fakir miskin, dan sisanya ditabung. Jumlah uang yang ditabung Pak Budi adalah ...`, options: o3.arr, correct: o3.correct, exp: `Bagian ditabung = 1 - 1/4 - 2/5 = 7/20. Uang = 7/20 x ${totU} = Rp${sisa}.` });
+
+            let q4a = rInt(2, 5), q4b = rInt(4, 10)*2, ans4 = (4*q4a + q4b)/2; let o4 = genOpt(ans4, "");
+            q.push({ q: `4. Penyelesaian dari persamaan 4(x - ${q4a}) = 2x + ${q4b} adalah ...`, options: o4.arr, correct: o4.correct, exp: `4x - ${4*q4a} = 2x + ${q4b} -> 2x = ${4*q4a + q4b} -> x = ${ans4}.` });
+
+            let q5a = rInt(3, 7), q5b = rInt(3, 7); if((q5a+q5b)%2 !== 0) q5b++; let ans5 = -(q5a+q5b)/2;
+            let o5 = shuf([`{x | x ≥ ${ans5}}`, `{x | x ≤ ${ans5}}`, `{x | x ≥ ${ans5+2}}`, `{x | x ≤ ${ans5+2}}`], `{x | x ≥ ${ans5}}`);
+            q.push({ q: `5. Himpunan penyelesaian dari pertidaksamaan 3x - ${q5a} ≤ 5x + ${q5b}, dengan x anggota bilangan bulat adalah ...`, options: o5.arr, correct: o5.correct, exp: `3x - 5x ≤ ${q5b} + ${q5a} -> -2x ≤ ${q5a+q5b} -> x ≥ ${ans5} (tanda dibalik).` });
+
+            let x6 = rInt(3, 5), a6 = rInt(1, 3), b6 = rInt(4, 6); let p6 = 3*x6 - a6, l6 = x6 + b6, K6 = 2*(p6+l6), L6 = p6*l6;
+            let o6 = genOpt(L6, " m²");
+            q.push({ q: `6. Diketahui sebuah taman berbentuk persegi panjang dengan ukuran panjang (3x - ${a6}) m dan lebar (x + ${b6}) m. Jika keliling taman tersebut ${K6} m, maka luas taman tersebut adalah ...`, options: o6.arr, correct: o6.correct, exp: `K = 2(p+l) -> ${K6} = 2(4x + ${b6-a6}) -> x = ${x6}. p=${p6}, l=${l6}. Luas = ${L6} m².` });
+
+            let s7 = rInt(25, 65), ans7 = 90 - s7; let o7 = genOpt(ans7, "°");
+            q.push({ q: `7. Besar penyiku dari suatu sudut yang besarnya ${s7}° adalah ...`, options: o7.arr, correct: o7.correct, exp: `Penyiku = 90° - ${s7}° = ${ans7}°.` });
+
+            let bSet = [[52,24,10,120], [40,16,12,96], [68,30,16,240], [100,48,14,336]][rInt(0,3)];
+            let o8 = genOpt(bSet[3], " cm²");
+            q.push({ q: `8. Keliling sebuah belah ketupat adalah ${bSet[0]} cm. Jika panjang salah satu diagonalnya ${bSet[1]} cm, maka luas belah ketupat tersebut adalah ...`, options: o8.arr, correct: o8.correct, exp: `Sisi = ${bSet[0]}/4 = ${bSet[0]/4}. d2/2 = √(${(bSet[0]/4)}² - ${(bSet[1]/2)}²) = ${bSet[2]/2}. L = 1/2 x ${bSet[1]} x ${bSet[2]} = ${bSet[3]} cm².` });
+
+            let F = rInt(35,45), B = rInt(20,30), V = rInt(10,20), P = 100 - (F+B+V), T = rInt(2,4)*100;
+            let ans9 = (P/100)*T; let o9 = genOpt(ans9, " siswa");
+            q.push({ q: `9. Diagram lingkaran di suatu sekolah menunjukkan ekstrakurikuler pilihan ${T} siswa: Futsal ${F}%, Basket ${B}%, Voli ${V}%, dan sisanya PMR. Banyak siswa yang memilih PMR adalah ...`, options: o9.arr, correct: o9.correct, exp: `PMR = 100% - (${F}+${B}+${V})% = ${P}%. Siswa = ${P}% x ${T} = ${ans9} siswa.` });
+
+            let a10 = rInt(4, 6), j10 = a10 * rInt(10, 15), b10 = a10 + rInt(2, 4), ans10 = (j10/a10)*b10; let o10 = genOpt(ans10, " km");
+            q.push({ q: `10. Sebuah mobil membutuhkan ${a10} liter bensin untuk menempuh jarak ${j10} km. Jika mobil tersebut menghabiskan ${b10} liter bensin, jarak yang ditempuh adalah ...`, options: o10.arr, correct: o10.correct, exp: `Jarak/liter = ${j10}/${a10} = ${j10/a10} km. Jika ${b10} liter = ${b10} x ${j10/a10} = ${ans10} km.` });
+
+            let wSet = [[40,15,10,5,3], [30,20,10,4,5], [50,12,20,6,3]][rInt(0,2)]; let o11 = genOpt(wSet[4], " orang");
+            q.push({ q: `11. Pembangunan sebuah gedung direncanakan selesai dalam waktu ${wSet[0]} hari oleh ${wSet[1]} orang pekerja. Setelah dikerjakan selama ${wSet[2]} hari, pekerjaan terhenti selama ${wSet[3]} hari. Agar pembangunan selesai tepat waktu, banyak tambahan pekerja yang diperlukan adalah ...`, options: o11.arr, correct: o11.correct, exp: `Sisa target = ${wSet[0]-wSet[2]} hari. Sisa riil = ${wSet[0]-wSet[2]-wSet[3]} hari. Pekerja butuh = (${wSet[0]-wSet[2]}/${wSet[0]-wSet[2]-wSet[3]}) x ${wSet[1]} = ${wSet[1]+wSet[4]}. Tambahan = ${wSet[4]} orang.` });
+
+            let x12=rInt(1,4), y12=rInt(1,4), a12=rInt(2,4); let c1 = x12 + a12*y12, c2 = 2*x12 - y12, ans12 = x12+y12;
+            let o12 = genOpt(ans12, "");
+            q.push({ q: `12. Diketahui sistem persamaan x + ${a12}y = ${c1} dan 2x - y = ${c2}. Nilai dari x + y adalah ...`, options: o12.arr, correct: o12.correct, exp: `Eliminasi/Substitusi menghasilkan x=${x12}, y=${y12}. Maka x+y = ${ans12}.` });
+
+            let hb = rInt(3,5)*1000, hp = rInt(1,3)*1000; let t13a = 4*hb + 3*hp, t13b = 2*hb + 7*hp, ans13 = 24*hb;
+            let o13 = genOpt(ans13, ""); o13.arr = o13.arr.map(x=>"Rp"+x); o13.correct = o13.arr.indexOf("Rp"+ans13);
+            q.push({ q: `13. Harga 4 buah buku tulis dan 3 buah pensil adalah Rp${t13a}. Harga 2 buah buku tulis dan 7 buah pensil adalah Rp${t13b}. Harga 2 lusin buku tulis adalah ...`, options: o13.arr, correct: o13.correct, exp: `Buku = x, Pensil = y. Didapat x = Rp${hb}. 2 lusin (24) buku = 24 x ${hb} = Rp${ans13}.` });
+
+            let a14=rInt(2,4), b14=rInt(-3,3), f1=2*a14+b14, f2=-1*a14+b14, ans14=5*a14+b14; let o14 = genOpt(ans14, "");
+            q.push({ q: `14. Suatu fungsi dirumuskan dengan f(x) = ax + b. Jika f(2) = ${f1} dan f(-1) = ${f2}, maka nilai dari f(5) adalah ...`, options: o14.arr, correct: o14.correct, exp: `Dari eliminasi didapat a=${a14}, b=${b14}. f(5) = ${a14}(5) + ${b14} = ${ans14}.` });
+
+            let pSet = [[12,9,15], [8,6,10], [24,10,26], [15,8,17]][rInt(0,3)]; let o15 = genOpt(pSet[2], " m");
+            q.push({ q: `15. Sebuah tiang setinggi ${pSet[0]} m berdiri tegak di atas tanah datar. Dari ujung atas tiang ditarik seutas tali ke sebuah patok pada tanah. Jika jarak patok dengan pangkal tiang ${pSet[1]} m, panjang tali tersebut adalah ...`, options: o15.arr, correct: o15.correct, exp: `Miring = √(${pSet[0]}² + ${pSet[1]}²) = ${pSet[2]} m.` });
+
+            let o16 = shuf(["Sisi yang bersesuaian sama panjang", "Sudut yang bersesuaian perbandingannya sama", "Sisi yang bersesuaian sebanding dan sudut sama besar", "Luas dan keliling bernilai sama"], "Sisi yang bersesuaian sebanding dan sudut sama besar");
+            q.push({ q: `16. Syarat dua bangun datar dikatakan sebangun adalah ...`, options: o16.arr, correct: o16.correct, exp: `Syarat sebangun: Sisi bersesuaian memiliki perbandingan senilai, dan sudut bersesuaian sama besar.` });
+
+            let tp = rInt(2,4), bp = rInt(3,5), bg = bp * rInt(6,10), ans17 = (tp/bp)*bg; let o17 = genOpt(ans17, " meter");
+            q.push({ q: `17. Sebuah pohon yang tingginya ${tp} meter memiliki bayangan ${bp} meter. Pada saat yang sama, bayangan sebuah gedung adalah ${bg} meter. Tinggi gedung tersebut adalah ...`, options: o17.arr, correct: o17.correct, exp: `Tinggi gedung = (${tp} / ${bp}) x ${bg} = ${ans17} meter.` });
+
+            let r1 = rInt(70,75), r_gab = r1 + rInt(1,3), ans18 = (20*r_gab - 15*r1)/5; let o18 = genOpt(ans18, "");
+            q.push({ q: `18. Rata-rata nilai matematika 15 siswa adalah ${r1}. Setelah nilai 5 siswa lainnya digabungkan, rata-rata nilainya menjadi ${r_gab}. Rata-rata nilai 5 siswa yang baru bergabung adalah ...`, options: o18.arr, correct: o18.correct, exp: `Total 5 siswa = (20 x ${r_gab}) - (15 x ${r1}). Rata-rata = Total/5 = ${ans18}.` });
+
+            let p1=rInt(4,6), p2=rInt(3,5), p3=p1+p2-rInt(1,3), ans19 = Math.pow(3, p1+p2-p3); let o19 = genOpt(ans19, "");
+            q.push({ q: `19. Bentuk sederhana dari (3<sup>${p1}</sup> × 3<sup>${p2}</sup>) / 3<sup>${p3}</sup> adalah ...`, options: o19.arr, correct: o19.correct, exp: `Pangkat = ${p1} + ${p2} - ${p3} = ${p1+p2-p3}. Hasil = 3<sup>${p1+p2-p3}</sup> = ${ans19}.` });
+
+            let aa=rInt(3,5), bb=rInt(2,3), cc=rInt(2,4), dd=aa+(bb*cc)-rInt(1,3); 
+            let v1 = aa*aa*3, v2 = cc*cc*3, v3 = dd*dd*3, ans20 = aa + (bb*cc) - dd;
+            let o20 = shuf([`${ans20}√3`, `${ans20+1}√3`, `${ans20-1}√3`, `${ans20+2}√3`], `${ans20}√3`);
+            q.push({ q: `20. Hasil dari √${v1} + ${bb}√${v2} - √${v3} adalah ...`, options: o20.arr, correct: o20.correct, exp: `√${v1} = ${aa}√3. ${bb}√${v2} = ${bb}x${cc}√3 = ${bb*cc}√3. √${v3} = ${dd}√3. Maka (${aa} + ${bb*cc} - ${dd})√3 = ${ans20}√3.` });
+
+            let b_a = rInt(3,7), b_b = rInt(3,6), ans21 = b_a + 19*b_b; let o21 = genOpt(ans21, "");
+            q.push({ q: `21. Suku ke-20 dari barisan aritmetika ${b_a}, ${b_a+b_b}, ${b_a+2*b_b}, ${b_a+3*b_b}, ... adalah ...`, options: o21.arr, correct: o21.correct, exp: `U20 = a + 19b = ${b_a} + 19(${b_b}) = ${ans21}.` });
+
+            let wkt = [15, 20, 30][rInt(0,2)], wTot = 90, n22 = wTot/wkt, ans22 = 30 * Math.pow(2, n22);
+            let o22 = shuf([ans22, ans22*2, ans22/2, ans22+120].map(String), String(ans22));
+            q.push({ q: `22. Sebuah bakteri membelah diri menjadi 2 setiap ${wkt} menit. Jika mula-mula ada 30 bakteri, maka banyak bakteri setelah 1,5 jam adalah ...`, options: o22.arr, correct: o22.correct, exp: `1,5 jam = 90 mnt. n = 90/${wkt} = ${n22}. Total = 30 x 2<sup>${n22}</sup> = ${ans22}.` });
+
+            let a23 = rInt(3,6), b23 = rInt(4,7), ans23 = 15/2 * (2*a23 + 14*b23); let o23 = genOpt(ans23, "");
+            q.push({ q: `23. Jumlah 15 suku pertama dari deret aritmetika yang suku pertamanya ${a23} dan bedanya ${b23} adalah ...`, options: o23.arr, correct: o23.correct, exp: `S15 = 15/2 (2(${a23}) + 14(${b23})) = 15/2 (${2*a23 + 14*b23}) = ${ans23}.` });
+
+            let t24 = rInt(10, 15), ans24 = 2 * (22/7) * 14 * t24; let o24 = genOpt(ans24, " cm²");
+            q.push({ q: `24. Luas selimut tabung yang memiliki jari-jari alas 14 cm dan tinggi ${t24} cm adalah ... (π = 22/7)`, options: o24.arr, correct: o24.correct, exp: `LS = 2πrt = 2 x 22/7 x 14 x ${t24} = ${ans24} cm².` });
+
+            let t25 = rInt(4,8)*3, ans25 = 1/3 * (22/7) * 7 * 7 * t25; let o25 = genOpt(ans25, " cm³");
+            q.push({ q: `25. Volume kerucut yang jari-jari alasnya 7 cm dan tingginya ${t25} cm adalah ... (π = 22/7)`, options: o25.arr, correct: o25.correct, exp: `V = 1/3 πr²t = 1/3 x 22/7 x 49 x ${t25} = ${ans25} cm³.` });
+
+            let r26 = 10, t26 = 20, v26 = 4/3 * 3.14 * 1000, ans26 = v26.toFixed(2);
+            let o26 = shuf([ans26+" cm³", (v26*1.5).toFixed(2)+" cm³", (v26*2).toFixed(2)+" cm³", "6280.00 cm³"], ans26+" cm³");
+            q.push({ q: `26. Sebuah bola besi dimasukkan ke dalam tabung penuh air. Jika jari-jari tabung dan bola sama yaitu ${r26} cm, serta tinggi tabung ${t26} cm, volume air yang tumpah adalah ... (π = 3,14)`, options: o26.arr, correct: o26.correct, exp: `Air tumpah = Volume Bola = 4/3 x π x r³ = 4/3 x 3.14 x 1000 = ${ans26} cm³.` });
+
+            let tx=rInt(2,5), ty=rInt(-5,-2), x27=4, y27=-5, ans27x = -(x27+tx), ans27y = y27+ty;
+            let o27 = shuf([`(${ans27x}, ${ans27y})`, `(${-(ans27x)}, ${ans27y})`, `(${ans27x}, ${-(ans27y)})`, `(${ans27y}, ${ans27x})`], `(${ans27x}, ${ans27y})`);
+            q.push({ q: `27. Titik A(${x27}, ${y27}) ditranslasikan oleh T(${tx}, ${ty}), kemudian direfleksikan terhadap sumbu Y. Koordinat bayangan terakhir titik A adalah ...`, options: o27.arr, correct: o27.correct, exp: `A' = (${x27+tx}, ${y27+ty}). Direfleksi sumbu Y (x jadi -x) -> (${ans27x}, ${ans27y}).` });
+
+            let x28=rInt(-5,-2), y28=rInt(4,8), a28x=y28, a28y=-x28;
+            let o28 = shuf([`(${a28x}, ${a28y})`, `(${-a28x}, ${-a28y})`, `(${a28y}, ${a28x})`, `(${-a28y}, ${-a28x})`], `(${a28x}, ${a28y})`);
+            q.push({ q: `28. Titik P(${x28}, ${y28}) dirotasikan 90° searah jarum jam dengan pusat O(0,0). Bayangan titik P adalah ...`, options: o28.arr, correct: o28.correct, exp: `Rotasi 90° searah jarum jam: (x, y) menjadi (y, -x). Maka P'(${a28x}, ${a28y}).` });
+
+            let dSet = [ {s:[30,45,40,60,55], ans:"Kamis"}, {s:[20,25,45,30,50], ans:"Rabu"}, {s:[40,45,65,50,60], ans:"Rabu"} ][rInt(0,2)];
+            let o29 = shuf(["Selasa", "Rabu", "Kamis", "Jumat"], dSet.ans);
+            q.push({ q: `29. Diagram garis menunjukkan penjualan beras: Senin ${dSet.s[0]}kg, Selasa ${dSet.s[1]}kg, Rabu ${dSet.s[2]}kg, Kamis ${dSet.s[3]}kg, Jumat ${dSet.s[4]}kg. Kenaikan persentase penjualan tertinggi terjadi pada hari ...`, options: o29.arr, correct: o29.correct, exp: `Dihitung selisih positif tertinggi relatif terhadap hari sebelumnya, tertinggi jatuh pada hari ${dSet.ans}.` });
+
+            let d30 = [ {j:7, p:"1/6"}, {j:8, p:"5/36"}, {j:6, p:"5/36"}, {j:9, p:"1/9"} ][rInt(0,3)];
+            let o30 = shuf([d30.p, "1/4", "1/12", "1/3"], d30.p);
+            q.push({ q: `30. Peluang munculnya mata dadu berjumlah ${d30.j} pada pelemparan dua buah dadu secara bersama-sama adalah ...`, options: o30.arr, correct: o30.correct, exp: `Himpunan jumlah ${d30.j} memiliki n(A) kemungkinan. Peluang = n(A)/36 = ${d30.p}.` });
+
+            let m=rInt(3,6), k=rInt(3,6), h=rInt(2,4), tot=m+k+h;
+            let o31 = shuf([`${k+h}/${tot}`, `${m}/${tot}`, `${k}/${tot}`, `${h}/${tot}`], `${k+h}/${tot}`);
+            q.push({ q: `31. Dalam sebuah kotak terdapat ${m} bola merah, ${k} bola kuning, dan ${h} bola hijau. Diambil sebuah bola secara acak, peluang terambilnya bola bukan merah adalah ...`, options: o31.arr, correct: o31.correct, exp: `Bukan merah = Kuning + Hijau = ${k+h}. Peluang = ${k+h}/${tot}.` });
+
+            let o32 = shuf(["3/8", "1/8", "1/2", "5/8"], "3/8");
+            q.push({ q: `32. Pada percobaan pelemparan 3 keping uang logam bersama-sama, peluang munculnya 2 angka dan 1 gambar adalah ...`, options: o32.arr, correct: o32.correct, exp: `Titik sampel 2A 1G: (AAG, AGA, GAA) ada 3. Total semesta 2³=8. Peluang = 3/8.` });
+
+            let U2=6, U5=48, U7=48*4; let o33 = genOpt(U7, "");
+            q.push({ q: `33. Diketahui barisan geometri dengan U2 = ${U2} dan U5 = ${U5}. Suku ke-7 barisan tersebut adalah ...`, options: o33.arr, correct: o33.correct, exp: `r³ = U5/U2 = ${U5}/${U2} = 8 -> r = 2. U7 = U5 x r² = ${U5} x 4 = ${U7}.` });
+
+            let T34=40, N=rInt(3,6), I1=rInt(22,28), I2=rInt(18,24), Iris = (I1+I2)-(T34-N);
+            let o34 = shuf([`${Iris}/${T34}`, `${I1}/${T34}`, `${I2}/${T34}`, `${N}/${T34}`], `${Iris}/${T34}`);
+            q.push({ q: `34. Dari ${T34} siswa kelas IX, ${I1} orang gemar IPA, ${I2} orang gemar IPS, dan ${N} orang tidak gemar keduanya. Jika dipilih 1 orang secara acak, peluang terpilihnya siswa yang gemar IPA dan IPS adalah ...`, options: o34.arr, correct: o34.correct, exp: `Gemar keduanya = (IPA+IPS) - (Total-Tidak) = (${I1}+${I2}) - (${T34-N}) = ${Iris}. Peluang = ${Iris}/${T34}.` });
+
+            let ans35 = 3 * ((120/360)*2*(22/7)*21 + 21 + 21); let o35 = genOpt(ans35, " meter");
+            q.push({ q: `35. Sebuah taman berbentuk juring lingkaran dengan sudut pusat 120° dan panjang jari-jari 21 meter. Jika di sekeliling taman akan dipasang pagar kawat 3 tingkat, panjang kawat yang dibutuhkan adalah ... (π = 22/7)`, options: o35.arr, correct: o35.correct, exp: `Busur = 120/360 x 2 x 22/7 x 21 = 44m. Keliling taman = Busur + 2r = 44 + 42 = 86m. 3 tingkat = 3 x 86 = 258 meter.` });
+
+            return q;
+        }
+
+        // FUNGSI NAVIGASI
+        function showScreen(id) { 
+            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active')); 
+            document.getElementById(id).classList.add('active'); 
+            
+            if(id === 'screen-leaderboard') {
+                loadLeaderboard();
+                if(!leaderboardPolling) leaderboardPolling = setInterval(loadLeaderboard, 8000); 
+            } else {
+                clearInterval(leaderboardPolling);
+                leaderboardPolling = null;
+            }
+        }
+        function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+        // MENGAMBIL DATA FIREBASE
+        async function loadLeaderboard() {
+            try {
+                let res = await fetch(FIREBASE_URL);
+                if (!res.ok) throw new Error("Database offline");
+                let data = await res.json();
+                
+                if(data) {
+                    globalLeaderboard = Object.keys(data).map(k => ({ firebaseKey: k, ...data[k] }));
+                } else {
+                    globalLeaderboard = [];
+                }
+                document.getElementById('db-status').innerText = "• Online";
+                document.getElementById('db-status').style.color = "var(--success)";
+            } catch(e) {
+                console.warn("Gagal load leaderboard online, memuat data lokal...");
+                let localScores = JSON.parse(localStorage.getItem('l_asaj_local_lb')) || [];
+                globalLeaderboard = localScores;
+                
+                document.getElementById('db-status').innerText = "• Offline (Data Lokal)";
+                document.getElementById('db-status').style.color = "var(--warning)";
+            }
+            renderLeaderboard();
+        }
+
+        // FUNGSI ADMIN MODE
+        function openAdminModal() {
+            document.getElementById('input-admin-pass').value = '';
+            document.getElementById('admin-modal').classList.add('show');
+        }
+
+        function verifyAdmin() {
+            let pass = document.getElementById('input-admin-pass').value;
+            if(pass === ADMIN_PASSWORD) {
+                isAdmin = !isAdmin;
+                document.getElementById('th-aksi').style.display = isAdmin ? 'table-cell' : 'none';
+                renderLeaderboard();
+                closeModal('admin-modal');
+                alert(isAdmin ? "Mode Admin Aktif! Akses Hapus & Klik Semua Nama Terbuka 🔓" : "Mode Admin Dinonaktifkan! 🔒");
+            } else {
+                alert("Password Salah! Akses ditolak. ❌");
+                document.getElementById('input-admin-pass').value = '';
+            }
+        }
+
+        async function deleteEntry(key) {
+            if(!confirm("Yakin ingin menghapus data siswa ini?")) return;
+            if (!key.startsWith('local_')) {
+                try { await fetch(`${FIREBASE_DEL_URL}${key}.json`, { method: 'DELETE' }); } 
+                catch(e) { alert("Gagal menghapus data online!"); }
+            }
+            let localScores = JSON.parse(localStorage.getItem('l_asaj_local_lb')) || [];
+            localScores = localScores.filter(item => item.firebaseKey !== key);
+            localStorage.setItem('l_asaj_local_lb', JSON.stringify(localScores));
+            await loadLeaderboard(); 
+        }
+
+        // FUNGSI UTAMA KUIS
+        function startQuiz() {
+            let input = document.getElementById('input-nama').value.trim();
+            if(!input) return alert("Isi namamu dulu ya!");
+
+            // FITUR BARU: Anti Double-Submit langsung ngecek ke Database Global
+            let isNameExists = globalLeaderboard.some(user => user.nama.toLowerCase() === input.toLowerCase());
+            if(isNameExists) {
+                return alert("🚨 Maaf, nama ini sudah tercatat di database! Gunakan nama lain atau hubungi Admin.");
+            }
+
+            userName = input; baseQuizData = generateQuestions(); userAnswers = new Array(35).fill(null);
+            currentQ = 0; elapsedSeconds = 0;
+            
+            let grid = document.getElementById('num-grid'); grid.innerHTML = '';
+            baseQuizData.forEach((_, i) => {
+                let box = document.createElement('div'); box.className = 'num-box'; box.innerText = i + 1;
+                box.onclick = () => { currentQ = i; renderQuestion(); }; grid.appendChild(box);
+            });
+
+            timerInterval = setInterval(() => { elapsedSeconds++; document.getElementById('display-timer').innerText = fmtTime(elapsedSeconds); }, 1000);
+            renderQuestion(); showScreen('screen-quiz');
+        }
+
+        function renderQuestion() {
+            document.getElementById('q-counter').innerText = `Soal ${currentQ + 1} / 35`;
+            document.getElementById('progress-bar').style.width = `${((currentQ + 1) / 35) * 100}%`;
+            
+            let q = baseQuizData[currentQ]; 
+            document.getElementById('q-text').innerHTML = q.q;
+            
+            let optHtml = '', letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, idx) => {
+                let isSel = userAnswers[currentQ] === idx ? 'selected' : '';
+                optHtml += `<div class="option-item ${isSel}" onclick="selectOption(${idx})"><div class="opt-letter">${letters[idx]}</div><div>${opt}</div></div>`;
+            });
+            document.getElementById('q-options').innerHTML = optHtml;
+
+            document.getElementById('btn-prev').style.visibility = currentQ === 0 ? 'hidden' : 'visible';
+            document.getElementById('btn-next').style.display = currentQ === 34 ? 'none' : 'block';
+            document.getElementById('btn-finish').style.display = currentQ === 34 ? 'block' : 'none';
+
+            document.querySelectorAll('.num-box').forEach((box, i) => box.className = 'num-box' + (userAnswers[i] !== null ? ' answered' : '') + (i === currentQ ? ' active' : ''));
+        }
+
+        function selectOption(idx) { userAnswers[currentQ] = idx; renderQuestion(); }
+        function changeQuestion(dir) { currentQ += dir; renderQuestion(); }
+
+        function confirmSubmit() {
+            let unans = userAnswers.filter(x => x === null).length;
+            let warn = document.getElementById('unanswered-warning');
+            if(unans > 0) { warn.innerText = `Masih ada ${unans} soal yang belum dijawab!`; warn.style.display = 'block'; } 
+            else { warn.style.display = 'none'; }
+            document.getElementById('confirm-modal').classList.add('show');
+        }
+
+        async function processSubmit() {
+            let btnYa = document.getElementById('btn-ya-kumpul');
+            let btnBatal = document.getElementById('btn-batal-kumpul');
+            btnYa.innerText = "Memproses... ⏳"; btnYa.disabled = true; btnBatal.style.display = 'none';
+
+            clearInterval(timerInterval);
+            let correctCount = userAnswers.filter((ans, i) => ans === baseQuizData[i].correct).length;
+            totalScore = Math.round((correctCount / 35) * 100);
+            
+            // FITUR BARU: Menambahkan Tanggal pada saat Submit
+            let now = new Date();
+            let submitTime = now.toLocaleDateString('id-ID') + " " + now.toLocaleTimeString('id-ID') + " WIB";
+            
+            let newScore = {
+                id: Date.now().toString(), nama: userName, waktu: fmtTime(elapsedSeconds), jamSubmit: submitTime,
+                skor: totalScore, answers: userAnswers, correctAnswers: baseQuizData.map(q => q.correct), quizData: baseQuizData
+            };
+            
+            document.getElementById('res-nama').innerText = userName;
+            document.getElementById('res-skor').innerText = totalScore;
+            document.getElementById('res-waktu').innerText = fmtTime(elapsedSeconds);
+            document.getElementById('res-jam').innerText = submitTime;
+            
+            try {
+                let res = await fetch(FIREBASE_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newScore)
+                });
+                if(!res.ok) throw new Error("Gagal Post Firebase");
+            } catch(e) {
+                console.warn("Koneksi DB gagal, data disimpan secara offline di browser!");
+                newScore.firebaseKey = 'local_' + Date.now();
+                let localScores = JSON.parse(localStorage.getItem('l_asaj_local_lb')) || [];
+                localScores.push(newScore);
+                localStorage.setItem('l_asaj_local_lb', JSON.stringify(localScores));
+            }
+
+            closeModal('confirm-modal');
+            btnYa.innerText = "Ya, Kumpul!"; btnYa.disabled = false; btnBatal.style.display = 'block';
+            
+            showScreen('screen-leaderboard');
+            document.getElementById('leaderboard-body').innerHTML = '<tr><td colspan="6">Menyimpan dan memuat data... ⏳</td></tr>';
+            await loadLeaderboard();
+        }
+
+        function renderLeaderboard() {
+            let sorted = [...globalLeaderboard].sort((a,b) => b.skor - a.skor);
+            let html = '';
+            
+            if (sorted.length === 0) {
+                html = '<tr><td colspan="6" style="color: var(--text-muted); padding: 20px;">Belum ada data nilai. Jadilah yang pertama! 🚀</td></tr>';
+            } else {
+                sorted.forEach((item, i) => {
+                    let medal = i===0 ? '🥇' : (i===1 ? '🥈' : (i===2 ? '🥉' : i+1));
+                    let delBtn = isAdmin ? `<button style="background:transparent;border:none;cursor:pointer;font-size:1.2em;transition:0.2s;" onclick="deleteEntry('${item.firebaseKey}')" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'">🗑️</button>` : '';
+                    
+                    let isClickable = isAdmin || (userName !== '' && item.nama.toLowerCase() === userName.toLowerCase());
+                    let nameCell = isClickable 
+                        ? `<td class="clickable-name" onclick="showDetail('${item.firebaseKey}')" title="Klik untuk lihat rapor/pembahasan">${item.nama}</td>`
+                        : `<td style="font-weight: 600; color: var(--text-main);">${item.nama} <span style="font-size: 0.7em; color: var(--text-muted);" title="Hanya bisa diklik oleh peserta ini">🔒</span></td>`;
+
+                    // FITUR BARU: Menampilkan data lama (jika ada) dan data baru tanpa error
+                    let displayTime = item.jamSubmit ? item.jamSubmit : '-';
+
+                    html += `<tr>
+                                <td>${medal}</td>
+                                ${nameCell}
+                                <td>${item.waktu}</td>
+                                <td style="font-weight:700; color:#5c95df;">${item.skor}</td>
+                                <td>${displayTime}</td>
+                                ${isAdmin ? `<td>${delBtn}</td>` : ''}
+                            </tr>`;
+                });
+            }
+            document.getElementById('leaderboard-body').innerHTML = html;
+        }
+
+        function showDetail(firebaseKey) {
+            currentDetailUser = globalLeaderboard.find(u => u.firebaseKey === firebaseKey);
+            if(!currentDetailUser) return;
+
+            if (!isAdmin && currentDetailUser.nama.toLowerCase() !== userName.toLowerCase()) {
+                alert("🔒 Akses ditolak! Kamu hanya bisa melihat rapormu sendiri.");
+                return;
+            }
+
+            document.getElementById('detail-nama').innerText = currentDetailUser.nama;
+            document.getElementById('detail-skor').innerText = currentDetailUser.skor;
+
+            let grid = document.getElementById('detail-grid'), B = 0, S = 0; grid.innerHTML = '';
+            currentDetailUser.quizData.forEach((q, i) => {
+                let box = document.createElement('div'); box.classList.add('grid-item');
+                let ans = currentDetailUser.answers[i], corr = currentDetailUser.correctAnswers[i];
+                box.innerText = i + 1;
+                if (ans === corr) { box.classList.add('grid-correct'); B++; } 
+                else if (ans === null) { box.classList.add('grid-unanswered'); S++; } 
+                else { box.classList.add('grid-wrong'); S++; }
+                grid.appendChild(box);
+            });
+
+            document.getElementById('count-benar').innerText = B;
+            document.getElementById('count-salah').innerText = S;
+            showScreen('screen-detail');
+        }
+
+        function openChallengeModal() {
+            let a = rInt(5, 9), b = rInt(5, 9); challengeAnswer = a * b;
+            document.getElementById('challenge-text').innerText = `${a} x ${b}`;
+            document.getElementById('input-challenge').value = '';
+            document.getElementById('challenge-modal').classList.add('show');
+        }
+
+        function verifyChallenge() {
+            if(parseInt(document.getElementById('input-challenge').value) === challengeAnswer) {
+                closeModal('challenge-modal'); renderReview(); showScreen('screen-review');
+            } else { alert("Wah, kurang tepat. Coba hitung lagi ya!"); document.getElementById('input-challenge').value = ''; }
+        }
+
+        function renderReview() {
+            let html = '', letters = ['A', 'B', 'C', 'D'];
+            currentDetailUser.quizData.forEach((q, i) => {
+                let ans = currentDetailUser.answers[i], corr = currentDetailUser.correctAnswers[i];
+                let isCorrect = (ans === corr);
+                let isUnanswered = (ans === null);
+                let bClr = isCorrect ? '#2d6a4f' : (isUnanswered ? '#cbd5e1' : '#d65a5a'); 
+                let sIc = isCorrect ? '✅ Benar' : (isUnanswered ? '⚠️ TIDAK MENJAWAB' : '❌ Salah');
+                let aTxt = isUnanswered ? '<strong style="color: #d65a5a;">TIDAK MENJAWAB</strong>' : letters[ans] + '. ' + q.options[ans];
+                let cTxt = letters[corr] + '. ' + q.options[corr];
+
+                html += `<div style="background: white; border-radius: 20px; padding: 20px; margin-bottom: 20px; border: 2px solid #e2e8f0; border-left: 8px solid ${bClr}; page-break-inside: avoid;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                        <strong style="font-family: sans-serif;">Soal ${i+1}</strong>
+                        <span style="font-weight:600; color:${bClr}; font-family: sans-serif;">${sIc}</span>
+                    </div>
+                    <p style="text-align:left; color:#4a4a4a; margin-bottom:15px; font-family: sans-serif; line-height: 1.5;">${q.q}</p>
+                    <div style="font-size:0.95em; color:#8c8c8c; margin-bottom:5px; font-family: sans-serif;">Jawaban ${currentDetailUser.nama}: ${aTxt}</div>
+                    <div style="font-size:0.95em; color:#5c95df; font-weight:600; font-family: sans-serif;">Kunci: ${cTxt}</div>
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 15px; margin-top: 15px; color: #4a4a4a; font-weight: 500; border: 2px dashed #e2e8f0; font-size: 0.95em; font-family: sans-serif; line-height: 1.5;">
+                        <strong style="color: #4a4a4a;">💡 Pembahasan:</strong><br>${q.exp}
+                    </div>
+                </div>`;
+            });
+            document.getElementById('review-area').innerHTML = html;
+        }
+
+        function downloadPDF() {
+            let btn = document.getElementById('btn-download-pdf');
+            let originalText = btn.innerText;
+            btn.innerText = "Memproses PDF... ⏳";
+            btn.disabled = true;
+
+            let pdfContainer = document.createElement('div');
+            pdfContainer.innerHTML = `
+                <div style="padding: 30px; background-color: #fdfbf7; color: #4a4a4a;">
+                    <h1 style="text-align: center; color: #5c95df; margin-bottom: 10px; font-family: sans-serif;">Rapor & Pembahasan L-ASAJ</h1>
+                    <div style="text-align: center; font-size: 1.1em; margin-bottom: 25px; padding: 20px; background: #ffffff; border: 3px dashed #84b6f4; border-radius: 20px; font-family: sans-serif;">
+                        Nama Peserta: <strong style="color: #5c95df; font-size: 1.2em;">${currentDetailUser.nama}</strong><br>
+                        Nilai Akhir: <strong style="color: #d65a5a; font-size: 1.6em;">${currentDetailUser.skor}</strong><br><br>
+                        <span style="font-size: 0.9em; color: #8c8c8c;">Waktu Pengerjaan: ${currentDetailUser.waktu} | Disubmit pada: ${currentDetailUser.jamSubmit}</span>
+                    </div>
+                    ${document.getElementById('review-area').innerHTML}
+                </div>
+            `;
+
+            let opt = {
+                margin:       0.2,
+                filename:     `Pembahasan_${currentDetailUser.nama.replace(/\s+/g, '_')}_ASAJ.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(pdfContainer).save().then(() => {
+                btn.innerText = originalText;
+                btn.disabled = false;
+            });
+        }
+    </script>
+</body>
+</html>
